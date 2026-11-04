@@ -1,44 +1,54 @@
-# CryptoDataAPI MCP Server
+# cryptodataapi-mcp
 
-An [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server that gives AI agents real-time crypto market data through [CryptoDataAPI](https://cryptodataapi.com).
+MCP server for [CryptoDataAPI](https://cryptodataapi.com) — plug live crypto market
+intelligence into any AI agent (Claude, Cursor, Windsurf, or any MCP client) as
+native tools.
 
-## What You Get
+**Tools:** market health score, cross-exchange funding & open interest,
+liquidations, Fear & Greed, Hyperliquid perp prices, HMM market-regime
+probabilities, and 500+ coin profiles.
 
-**13 tools** covering the full crypto market:
+This package is a thin stdio→remote bridge to the hosted server at
+`https://cryptodataapi.com/mcp` (all tool logic runs server-side). Prefer the
+**remote** install below if your client supports it — no Node required.
 
-| Tool | Description |
-|------|-------------|
-| `get_daily_snapshot` | Full market overview in a single call — health scores, derivatives, sentiment, macro, ETF flows, cycle indicators |
-| `get_market_health` | Dual-score market health system (0-100) with regime classification |
-| `get_fear_greed` | Fear & Greed Index (multi-source averaged, 0-100) |
-| `get_funding_rates` | Cross-exchange perpetual funding rates |
-| `get_liquidations` | Cross-exchange liquidation volumes (long + short) |
-| `get_open_interest` | Cross-exchange open interest with 24h changes |
-| `get_btc_cycle` | 8 BTC cycle indicators (MVRV, NUPL, Puell, Pi Cycle, etc.) |
-| `get_coin_profile` | Detailed coin data — price, market cap, changes, ATH/ATL |
-| `search_coins` | Search coins by name or symbol |
-| `get_macro` | Macro indicators — EUR/USD, gold, treasury yields |
-| `get_stablecoin_flows` | Stablecoin market cap and capital flows |
-| `get_etf_flows` | BTC/ETH/SOL/XRP spot ETF daily flows |
-| `get_options` | BTC options data — OI, volume, put/call ratio, max pain |
+## Tiers — each one is genuinely useful
 
-**1 prompt** for structured analysis:
+**Free** (no card — grab one at <https://cryptodataapi.com/>) already covers the
+whole market picture: market-health scores, short/long-term regime reads, Fear &
+Greed, macro, ETF & stablecoin flows, BTC cycle indicators, 2,000+ coin profiles &
+live prices, and **full-universe funding + open interest across all 229 Hyperliquid
+perps** — plus BTC order book & liquidations. Enough to build and run a real agent.
 
-| Prompt | Description |
-|--------|-------------|
-| `crypto_market_briefing` | Generates a structured market report with regime, derivatives, sentiment, macro, and takeaways |
+**Pro** (from $29/mo) unlocks the proprietary per-coin signals for **every** coin,
+not just BTC — quant regime & forward-looking probabilities, dealer gamma (GEX),
+whale activity, trader positioning, liquidation heatmaps and L2 order books
+universe-wide — plus trading indicators, 3× the per-minute rate limit and 10× the
+daily quota.
 
-## Setup
+**Pro Plus** (from $99/mo) adds the historical & bulk layer — the 2020→now regime
+archive (Parquet), a point-in-time probability audit trail, and backtesting data.
 
-### 1. Get an API Key
+Agents can subscribe themselves autonomously over [x402](https://x402.org) (gasless
+USDC) — see <https://cryptodataapi.com/ai-agents>.
 
-Sign up at [cryptodataapi.com](https://cryptodataapi.com) and create an API key.
+## Install
 
-### 2. Configure Your AI Client
+### Remote (recommended — no Node needed)
 
-#### Claude Desktop
+```bash
+claude mcp add --transport http cryptodataapi \
+  https://cryptodataapi.com/mcp \
+  --header "X-API-Key: cdk_live_YOUR_KEY"
+```
 
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+### Stdio (this package)
+
+```bash
+CRYPTODATA_API_KEY=cdk_live_YOUR_KEY claude mcp add cryptodataapi -- npx -y cryptodataapi-mcp
+```
+
+Or in a client config file (Claude Desktop / Cursor):
 
 ```json
 {
@@ -46,76 +56,23 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
     "cryptodataapi": {
       "command": "npx",
       "args": ["-y", "cryptodataapi-mcp"],
-      "env": {
-        "CRYPTODATA_API_KEY": "cdk_live_your_key_here"
-      }
+      "env": { "CRYPTODATA_API_KEY": "cdk_live_YOUR_KEY" }
     }
   }
 }
 ```
 
-#### Claude Code
+## Configuration
 
-```bash
-claude mcp add cryptodataapi -- npx -y cryptodataapi-mcp
-```
+| Env var              | Default                        | Purpose                        |
+| -------------------- | ------------------------------ | ------------------------------ |
+| `CRYPTODATA_API_KEY` | —                              | Your API key (required)        |
+| `CRYPTODATA_MCP_URL` | `https://cryptodataapi.com/mcp`| Override the endpoint          |
 
-Then set the env var in your shell profile:
+## Links
 
-```bash
-export CRYPTODATA_API_KEY="cdk_live_your_key_here"
-```
+- Quickstart: <https://cryptodataapi.com/ai-agents>
+- API docs: <https://cryptodataapi.com/api/docs>
+- LLM guide: <https://cryptodataapi.com/llms.txt>
 
-#### Cursor
-
-Add to `.cursor/mcp.json` in your project:
-
-```json
-{
-  "mcpServers": {
-    "cryptodataapi": {
-      "command": "npx",
-      "args": ["-y", "cryptodataapi-mcp"],
-      "env": {
-        "CRYPTODATA_API_KEY": "cdk_live_your_key_here"
-      }
-    }
-  }
-}
-```
-
-## Example Usage
-
-Once configured, you can ask your AI:
-
-- "Give me a crypto market briefing"
-- "What's the current Fear & Greed index?"
-- "Show me BTC funding rates across exchanges"
-- "Where are we in the BTC cycle?"
-- "What are the ETF flows looking like for Bitcoin?"
-- "Look up the Solana coin profile"
-
-## Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `CRYPTODATA_API_KEY` | Yes | Your CryptoDataAPI key (starts with `cdk_live_`) |
-| `CRYPTODATA_API_URL` | No | Base URL override (defaults to `https://cryptodataapi.com`) |
-
-## Development
-
-```bash
-npm install
-npm run build
-npm start
-```
-
-Test with the MCP Inspector:
-
-```bash
-CRYPTODATA_API_KEY=cdk_live_xxx npx @modelcontextprotocol/inspector node dist/index.js
-```
-
-## License
-
-MIT
+MIT © CryptoDataAPI
