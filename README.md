@@ -1,4 +1,6 @@
 # cryptodataapi-mcp
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-venture-ai-labs-cryptodataapi-mcp-888737d5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-venture-ai-labs-cryptodataapi-mcp-888737d5)
+
 
 MCP server for [CryptoDataAPI](https://cryptodataapi.com) — plug live crypto market
 intelligence into any AI agent (Claude, Cursor, Windsurf, or any MCP client) as
